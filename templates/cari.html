@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sparql_box, head %}
+{% block title %}Cari Rute{% endblock %}
+{% block content %}
+{{ head("Pencarian Rute", "Pilih titik asal dan tujuan. Hasil dibuktikan dari urutan titik dan koridor di dataset.") }}
+<section class="block"><div class="container">
+  <form method="get" class="card grid g3" style="align-items:end">
+    <div><label for="asal">Titik asal</label>
+      <select id="asal" name="asal" required><option value="">Pilih titik asal</option>
+        {% for t in titik %}<option value="{{ t.slug }}" {{ 'selected' if t.slug == asal }}>{{ t.nama }}</option>{% endfor %}</select></div>
+    <div><label for="tujuan">Titik tujuan</label>
+      <select id="tujuan" name="tujuan" required><option value="">Pilih titik tujuan</option>
+        {% for t in titik %}<option value="{{ t.slug }}" {{ 'selected' if t.slug == tujuan }}>{{ t.nama }}</option>{% endfor %}</select></div>
+    <button class="btn btn-primary" type="submit"><i data-lucide="search"></i> Cari rute</button>
+  </form>
+
+  {% if hasil %}
+  <div style="margin-top:1.4rem">
+    {% if hasil.status == 'ditemukan' %}
+      <div class="notice info"><i data-lucide="check-circle-2"></i><div><b>{{ nama[asal] }} → {{ nama[tujuan] }}.</b> {{ hasil.pesan }}</div></div>
+      {% for o in hasil.opsi %}
+      <div class="card route-box" style="margin-bottom:1rem">
+        <span class="badge {{ 'ok' if o.jenis == 'langsung' else 'warn' }}">{{ 'Langsung' if o.jenis == 'langsung' else 'Transfer di ' ~ o.transfer_di }}</span>
+        {% for s in o.segmen %}
+          <div class="leg-title"><span class="badge navy">{{ s.kode }}</span> {{ s.titik|length - 1 }} perhentian dari titik awal segmen
+            {% if s.berlawanan %}<span class="badge warn">arah berlawanan urutan dataset</span>{% endif %}</div>
+          <ul class="timeline">
+            {% for p in s.titik %}
+            <li class="{{ 'ujung' if loop.first or loop.last }}"><span class="no">{{ loop.index }}</span>
+              <a class="nm" href="{{ url_for('halte_detail', slug=p.slug) }}">{{ p.nama }}</a></li>
+            {% endfor %}
+          </ul>
+          {% if s.berlawanan %}<p class="muted" style="font-size:.85rem">Urutan dibalik karena tujuan berada sebelum asal pada urutan dataset. Dataset belum menyatakan apakah koridor dilayani dua arah.</p>{% endif %}
+        {% endfor %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="notice {{ 'bad' if hasil.status == 'tidak_ditemukan' else '' }}"><i data-lucide="alert-circle"></i><div>{{ hasil.pesan }}</div></div>
+    {% endif %}
+    {% if hasil.status in ('ditemukan', 'tidak_ditemukan') %}
+      {{ sparql_box(q1, "Kueri SPARQL 1: koridor dan urutan titik (?titik diikat via initBindings)") }}
+      {{ sparql_box(q2, "Kueri SPARQL 2: urutan titik dalam koridor (?koridor diikat via initBindings)") }}
+    {% endif %}
+  </div>
+  {% endif %}
+</div></section>
+{% endblock %}

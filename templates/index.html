@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sparql_box %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container fade">
+    <span class="tag"><i data-lucide="sparkles"></i> Smart Public Transportation</span>
+    <h1>Jelajahi Manado dengan Lebih Mudah</h1>
+    <p>TransManado menyajikan informasi layanan Bus Trans Manado: koridor, titik pemberhentian, jam operasional, dan pencarian rute. Semua informasi diambil dari dataset terbuka dan diolah sebagai ontologi dengan reasoning OWL.</p>
+    <div class="row">
+      <a class="btn btn-primary" href="{{ url_for('cari') }}"><i data-lucide="search"></i> Cari Rute</a>
+      <a class="btn btn-ghost" href="{{ url_for('rute') }}"><i data-lucide="route"></i> Lihat Koridor</a>
+    </div>
+  </div>
+</section>
+
+<div class="container pull-up">
+  <div class="grid g4">
+    <div class="card stat"><div class="ico"><i data-lucide="route"></i></div><div class="num">{{ r.jumlah_koridor }}</div><div class="lbl">Koridor tersedia</div></div>
+    <div class="card stat"><div class="ico"><i data-lucide="map-pin"></i></div><div class="num">{{ r.jumlah_titik }}</div><div class="lbl">Titik pemberhentian unik</div></div>
+    <div class="card stat"><div class="ico"><i data-lucide="list-ordered"></i></div><div class="num">{{ r.jumlah_posisi }}</div><div class="lbl">Posisi titik pada koridor</div></div>
+    <div class="card stat"><div class="ico"><i data-lucide="repeat"></i></div><div class="num">{{ r.titik_utama|selectattr('transfer')|list|length }}</div><div class="lbl">Titik transfer antar koridor</div></div>
+  </div>
+</div>
+
+<section class="block">
+  <div class="container">
+    <div class="card">
+      <h2>Rencanakan perjalanan</h2>
+      <p class="muted">Pilihan titik diisi dari ontologi, diambil dari graf hasil reasoning (terminal dan bandara ikut terdaftar sebagai titik pemberhentian karena aksioma subkelas).</p>
+      <form action="{{ url_for('cari') }}" method="get" class="grid g3" style="align-items:end">
+        <div><label for="asal">Titik asal</label>
+          <select id="asal" name="asal" required><option value="">Pilih titik asal</option>
+            {% for t in titik %}<option value="{{ t.slug }}">{{ t.nama }}</option>{% endfor %}</select></div>
+        <div><label for="tujuan">Titik tujuan</label>
+          <select id="tujuan" name="tujuan" required><option value="">Pilih titik tujuan</option>
+            {% for t in titik %}<option value="{{ t.slug }}">{{ t.nama }}</option>{% endfor %}</select></div>
+        <button class="btn btn-primary" type="submit"><i data-lucide="search"></i> Cari rute</button>
+      </form>
+      {{ sparql_box(q_dropdown, "Kueri SPARQL pengisi dropdown (graf hasil reasoning)") }}
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="container">
+    <div class="sec-title"><h2>Dua koridor Bus Trans Manado</h2><a href="{{ url_for('rute') }}">Semua koridor →</a></div>
+    <div class="grid g2">
+      {% for k in r.koridor %}
+      <a class="card" href="{{ url_for('rute_detail', kode=k.kode) }}">
+        <div class="row between"><span class="badge navy">{{ k.nama }}</span><span class="badge gray">{{ k.kode }}</span></div>
+        <h3 style="margin-top:.8rem">{{ k.awal }} – {{ k.akhir }}</h3>
+        <p class="muted">{{ k.jumlah_titik }} titik pemberhentian sesuai urutan dataset</p>
+        <div class="row">
+          <span class="badge"><i data-lucide="clock"></i> {{ k.jam.split(' (')[0] }}</span>
+          <span class="badge"><i data-lucide="timer"></i> Headway ± {{ k.headway|angka }} menit</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <p class="muted" style="margin-top:.8rem"><i data-lucide="info"></i> Jam operasional bersumber dari peta jaringan dan perlu konfirmasi ke operator. Headway adalah interval perkiraan antarbus, bukan jadwal pasti di setiap halte.</p>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="container">
+    <div class="sec-title"><h2>Titik utama jaringan</h2><a href="{{ url_for('halte') }}">Semua halte →</a></div>
+    <p class="muted">Dipilih dari struktur dataset (terminal, bandara, titik ujung, dan titik transfer). Dataset belum memuat data jumlah penumpang, sehingga tidak ada peringkat popularitas.</p>
+    <div class="grid g3">
+      {% for t in r.titik_utama %}
+      <a class="card" href="{{ url_for('halte_detail', slug=t.slug) }}">
+        <h3><i data-lucide="map-pin"></i> {{ t.nama }}</h3>
+        <div class="chips">{% for a in t.alasan %}<span class="badge {{ 'navy' if 'transfer' in a else '' }}">{{ a }}</span>{% endfor %}</div>
+        <p class="muted" style="margin:.7rem 0 0">Dilayani: {% for k in t.koridor %}{{ k.kode }}{{ ', ' if not loop.last }}{% endfor %}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

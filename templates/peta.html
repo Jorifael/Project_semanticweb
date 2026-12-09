@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sparql_box, head %}
+{% block title %}Peta Rute{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+{{ head("Peta Rute", "Visualisasi peta dengan Leaflet dan OpenStreetMap. Marker hanya ditampilkan bila koordinat halte tersedia di dataset.") }}
+<section class="block"><div class="container">
+  {% if peta.jumlah_dipetakan == 0 %}
+  <div class="notice"><i data-lucide="map-pin-off"></i><div><b>Lokasi halte belum dapat dipetakan.</b> Dataset saat ini belum memuat koordinat GPS untuk satu pun dari {{ peta.total_titik }} titik, dan aplikasi tidak membuat koordinat sendiri. Jalur geografis koridor juga belum tersedia sehingga tidak digambar. Peta di bawah disiapkan untuk pengembangan berikutnya.</div></div>
+  {% else %}
+  <p class="muted">{{ peta.jumlah_dipetakan }} dari {{ peta.total_titik }} titik dapat dipetakan.</p>
+  {% endif %}
+  <div class="chips" style="margin-bottom:1rem" id="filter">
+    <button class="chip active" data-k="">Semua koridor</button>
+    {% for k in koridor %}<button class="chip" data-k="{{ k.kode }}">{{ k.nama }}</button>{% endfor %}
+  </div>
+  <div id="map" role="application" aria-label="Peta rute"></div>
+  <p class="muted" style="font-size:.85rem;margin-top:.6rem">Peta dasar © kontributor <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Titik tengah peta hanya sebagai pandangan awal kota Manado, bukan lokasi halte.</p>
+  {{ sparql_box(sparql, "Kueri SPARQL koordinat (kosong bila koordinat belum ada)") }}
+</div></section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const DATA = {{ peta.marker|tojson }};
+const map = L.map('map').setView([1.4748, 124.8421], 12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; OpenStreetMap'}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+function draw(kode) {
+  layer.clearLayers();
+  const pts = DATA.filter(d => !kode || d.koridor.includes(kode));
+  pts.forEach(d => L.marker([d.lat, d.lon]).addTo(layer)
+    .bindPopup('<b>' + d.nama.replace(/</g,'&lt;') + '</b><br>Koridor: ' + d.koridor.join(', ')));
+  if (pts.length) map.fitBounds(pts.map(d => [d.lat, d.lon]), {padding: [30, 30]});
+}
+document.querySelectorAll('#filter .chip').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#filter .chip').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); draw(b.dataset.k);
+}));
+draw('');
+</script>
+{% endblock %}

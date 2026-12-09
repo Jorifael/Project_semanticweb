@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sparql_box, head %}
+{% block title %}Rute{% endblock %}
+{% block content %}
+{{ head("Rute dan Koridor", "Dua koridor Bus Trans Manado berdasarkan dataset awal.") }}
+<section class="block"><div class="container">
+  <div class="grid g2">
+    {% for k in koridor %}
+    <a class="card" href="{{ url_for('rute_detail', kode=k.kode) }}">
+      <div class="row between"><span class="badge navy">{{ k.nama }}</span><span class="badge gray">{{ k.kode }}</span></div>
+      <h2 style="margin-top:.8rem">{{ k.awal }} <i data-lucide="arrow-right"></i> {{ k.akhir }}</h2>
+      <p class="muted">{{ k.jumlah_titik }} titik pemberhentian</p>
+      <table><tbody>
+        <tr><th>Jam operasional</th><td>{{ k.jam }}</td></tr>
+        <tr><th>Headway</th><td>± {{ k.headway|angka }} menit</td></tr>
+      </tbody></table>
+      <p style="margin:.9rem 0 0;font-weight:700">Lihat detail koridor →</p>
+    </a>
+    {% endfor %}
+  </div>
+  {{ sparql_box(sparql) }}
+</div></section>
+{% endblock %}

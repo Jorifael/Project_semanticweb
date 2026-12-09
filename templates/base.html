@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TransManado{% endblock %} | TransManado – Smart Public Transportation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<header class="nav">
+  <div class="container">
+    <a class="logo" href="{{ url_for('beranda') }}" aria-label="TransManado">
+      <div class="logo-mark"><i data-lucide="bus"></i></div>
+      <span>Trans<b>Manado</b></span>
+    </a>
+    <button class="menu-btn" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <nav class="menu" id="menu">
+      <a href="{{ url_for('beranda') }}" class="{{ 'active' if nav=='beranda' }}">Beranda</a>
+      <a href="{{ url_for('rute') }}" class="{{ 'active' if nav=='rute' }}">Rute</a>
+      <a href="{{ url_for('halte') }}" class="{{ 'active' if nav=='halte' }}">Halte</a>
+      <a href="{{ url_for('jadwal') }}" class="{{ 'active' if nav=='jadwal' }}">Jadwal</a>
+      <a href="{{ url_for('peta') }}" class="{{ 'active' if nav=='peta' }}">Peta</a>
+      <a href="{{ url_for('cari') }}" class="{{ 'active' if nav=='cari' }}">Cari Rute</a>
+      <a href="{{ url_for('reasoning') }}" class="{{ 'active' if nav=='semantik' }}">Semantik</a>
+      <a href="{{ url_for('tentang') }}" class="{{ 'active' if nav=='tentang' }}">Tentang</a>
+    </nav>
+  </div>
+</header>
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer>
+  <div class="container row between">
+    <div>© 2026 TransManado – Smart Public Transportation. Prototipe berbasis dataset awal, bukan layanan resmi Trans Manado.</div>
+    <div>
+      <a href="{{ url_for('kompetensi') }}">Pertanyaan Kompetensi</a> ·
+      <a href="{{ url_for('kualitas') }}">Kualitas Data</a> ·
+      <a href="{{ url_for('graf') }}">Graf</a> ·
+      <a href="{{ url_for('api_koridor') }}">API JSON</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>if (window.lucide) lucide.createIcons();</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

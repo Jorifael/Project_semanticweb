@@ -1,0 +1,97 @@
+{
+  "dataset_name": "Dataset Awal Trans Manado",
+  "version": "1.0",
+  "updated_at": "2026-12-09",
+  "timezone": "WITA (Asia/Makassar)",
+  "notice": "Dataset awal untuk prototipe aplikasi. Bukan GTFS resmi dan bukan data posisi bus real-time. Nama titik berasal dari publikasi Dishub/BPTD dan peta jaringan. Titik tidak otomatis berarti shelter fisik permanen.",
+  "routes": [
+    {
+      "route_id": "TM-01",
+      "route_name": "Koridor 1",
+      "origin": "Terminal Malalayang",
+      "destination": "Terminal Kalimas",
+      "headway_minutes": 15.5,
+      "operating_hours": "06:00-19:00 WITA (rujukan peta jaringan; konfirmasi ke operator)",
+      "stops": [
+        "Terminal Malalayang",
+        "Simpang Tiga Manibang",
+        "Poltekkes",
+        "St. Theresia",
+        "SDN Malalayang",
+        "GMIM Sion",
+        "Immanuel Bahu",
+        "Star Square",
+        "Patung Wolter Monginsidi",
+        "Taman Berkat",
+        "Mantos",
+        "MTC",
+        "Megamall",
+        "Golden Besar",
+        "Patung Worang",
+        "Terminal Kalimas"
+      ],
+      "source": "Dinas Perhubungan Kota Manado; BPTD Kelas II Sulawesi Utara"
+    },
+    {
+      "route_id": "TM-02",
+      "route_name": "Koridor 2",
+      "origin": "Terminal Kalimas",
+      "destination": "Bandara Internasional Sam Ratulangi",
+      "headway_minutes": 14.5,
+      "operating_hours": "06:00-19:00 WITA (rujukan peta jaringan; konfirmasi ke operator)",
+      "stops": [
+        "Terminal Kalimas",
+        "D.I. Panjaitan",
+        "St. Ignatius",
+        "Variasi",
+        "Kantor Walikota",
+        "Solagratia Tikala",
+        "Dishub Provinsi",
+        "Gereja Siloam",
+        "PDAM Manado",
+        "Gereja PNIEL",
+        "Solagratia Kairagi",
+        "Lippo",
+        "Kayuwatu",
+        "Transmart",
+        "Tamansari",
+        "Freshmart Paniki",
+        "GK Yesus Gembala Baik",
+        "SMP 10",
+        "BKN",
+        "Tugu Adipura",
+        "SD 54",
+        "Bandara Internasional Sam Ratulangi"
+      ],
+      "source": "Dinas Perhubungan Kota Manado; BPTD Kelas II Sulawesi Utara"
+    }
+  ],
+  "stop_fields": {
+    "stop_id": "ID unik halte/titik",
+    "stop_name": "Nama halte/titik pemberhentian",
+    "route_id": "ID koridor",
+    "stop_sequence": "Urutan titik pada koridor",
+    "latitude": null,
+    "longitude": null,
+    "arrival_time": null,
+    "departure_time": null,
+    "data_status": "Koordinat dan jadwal per titik belum diverifikasi"
+  },
+  "sources": [
+    {
+      "publisher": "Dinas Perhubungan Kota Manado",
+      "title": "Resmi Beroperasi Hari Ini, Bus Trans Manado Tandai Era Baru Transportasi Massal di Kota Tinutuan",
+      "url": "https://dishub.manadokota.go.id/berita/detail/resmi-beroperasi-hari-ini-bus-trans-manado-tandai-era-baru-transportasi-massal-di-kota-tinutuan"
+    },
+    {
+      "publisher": "BPTD Kelas II Sulawesi Utara - Direktorat Jenderal Perhubungan Darat",
+      "title": "Rapat Koordinasi Teknis (RAKORNIS) Tahun 2025 dan Launching Layanan Angkutan Perkotaan Buy The Service - Trans Manado",
+      "url": "https://hubdat.kemenhub.go.id/id/bptd/sulut/publikasi/rapat-koordinasi-teknis-rakornis-tahun-2025/"
+    },
+    {
+      "publisher": "Farhan S. Fadhillah",
+      "title": "Transit Network Map of Manado (akurat per 09 Januari 2026, CC BY 4.0)",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Transit_Network_Map_of_Manado.pdf"
+    }
+  ]
+}

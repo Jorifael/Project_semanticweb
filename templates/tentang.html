@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sparql_box, head %}
+{% block title %}Tentang{% endblock %}
+{% block content %}
+{{ head("Tentang TransManado", "Prototipe aplikasi informasi Bus Trans Manado berbasis web semantik.") }}
+<section class="block"><div class="container">
+  <div class="grid g2">
+    <div class="card">
+      <h2>Tentang aplikasi</h2>
+      <p>TransManado adalah prototipe informasi transportasi umum. Data dimodelkan sebagai ontologi OWL, diperkaya oleh reasoning OWL 2 RL (owlrl), dan dikueri dengan SPARQL (RDFLib) melalui aplikasi Flask.</p>
+      <p>Alur: <span class="badge">OWL</span> → <span class="badge">RDFLib</span> → <span class="badge">owlrl</span> → <span class="badge">SPARQL</span> → <span class="badge">Flask</span></p>
+      <p class="muted">Graf eksplisit: {{ info.eksplisit }} triple. Graf hasil reasoning: {{ info.terinferensi }} triple ({{ info.baru }} triple baru hasil inferensi).</p>
+    </div>
+    <div class="card">
+      <h2>Batasan data</h2>
+      <table><tbody>
+        <tr><th>Koordinat GPS halte</th><td class="na">Data belum tersedia</td></tr>
+        <tr><th>Jadwal kedatangan per halte</th><td class="na">Data belum tersedia</td></tr>
+        <tr><th>Jadwal keberangkatan bus</th><td class="na">Data belum tersedia</td></tr>
+        <tr><th>Tarif resmi</th><td class="na">Data belum tersedia</td></tr>
+        <tr><th>Data armada</th><td class="na">Data belum tersedia</td></tr>
+        <tr><th>Posisi bus real-time</th><td class="na">Data belum tersedia</td></tr>
+        <tr><th>Kepadatan penumpang</th><td class="na">Data belum tersedia</td></tr>
+        <tr><th>Jalur geografis lengkap</th><td class="na">Data belum tersedia</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1.1rem">
+    <h2>Sumber data</h2>
+    <p class="muted">Dataset awal bukan GTFS resmi dan bukan data real-time. Nama titik berasal dari publikasi berikut.</p>
+    <ul>{% for s in sumber %}<li><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.judul }}</a> – {{ s.penerbit }}</li>{% endfor %}</ul>
+    {{ sparql_box(sparql, "Kueri SPARQL sumber data") }}
+  </div>
+  <div class="card" style="margin-top:1.1rem">
+    <h2>Fitur semantik</h2>
+    <div class="grid g3">
+      <a class="card" href="{{ url_for('kompetensi') }}"><h3><i data-lucide="help-circle"></i> Pertanyaan Kompetensi</h3><p class="muted">8 pertanyaan dengan kueri SPARQL.</p></a>
+      <a class="card" href="{{ url_for('reasoning') }}"><h3><i data-lucide="git-compare"></i> Tanpa vs Dengan Reasoning</h3><p class="muted">Perbandingan hasil dan aksioma penyebab.</p></a>
+      <a class="card" href="{{ url_for('kualitas') }}"><h3><i data-lucide="shield-check"></i> Kualitas Data</h3><p class="muted">Pemeriksaan data dan perbaikannya.</p></a>
+      <a class="card" href="{{ url_for('graf') }}"><h3><i data-lucide="share-2"></i> Visualisasi Graf</h3><p class="muted">Triple eksplisit vs hasil inferensi.</p></a>
+      <a class="card" href="{{ url_for('api_koridor') }}"><h3><i data-lucide="braces"></i> API JSON</h3><p class="muted">/api/koridor, /api/halte, /api/cari, /api/terhubung/&lt;slug&gt;</p></a>
+    </div>
+  </div>
+</div></section>
+{% endblock %}

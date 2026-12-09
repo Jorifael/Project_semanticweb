@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sparql_box, tabel, head %}
+{% block title %}Tanpa vs Dengan Reasoning{% endblock %}
+{% block content %}
+{{ head("Perbandingan Tanpa dan Dengan Reasoning", "Kueri yang sama dijalankan pada graf eksplisit (isi file OWL) dan graf hasil reasoning OWL 2 RL.") }}
+<section class="block"><div class="container">
+  <div class="grid g3" style="margin-bottom:1.2rem">
+    <div class="card stat"><div class="num">{{ info.eksplisit }}</div><div class="lbl">Triple eksplisit (file .owl)</div></div>
+    <div class="card stat"><div class="num">{{ info.terinferensi }}</div><div class="lbl">Triple setelah reasoning</div></div>
+    <div class="card stat"><div class="num">+{{ info.baru }}</div><div class="lbl">Triple baru hasil inferensi</div></div>
+  </div>
+  <p class="muted">Graf hasil reasoning dihitung satu kali saat aplikasi dimulai lalu disimpan di memori (cache), tidak dihitung ulang tiap permintaan. Baris berlatar hijau adalah hasil yang hanya muncul setelah reasoning.</p>
+
+  <form method="get" class="card grid g3" style="align-items:end;margin-bottom:1.2rem">
+    <div><label for="titik">Titik (untuk K3)</label>
+      <select id="titik" name="titik"><option value="">Bawaan (Star Square)</option>
+        {% for t in semua_titik %}<option value="{{ t.slug }}" {{ 'selected' if t.slug == titik }}>{{ t.nama }}</option>{% endfor %}</select></div>
+    <div><label for="koridor">Koridor (untuk K1)</label>
+      <select id="koridor" name="koridor"><option value="">Bawaan (TM-01)</option>
+        {% for k in koridor_list %}<option value="{{ k.kode }}" {{ 'selected' if k.kode == koridor }}>{{ k.nama }}</option>{% endfor %}</select></div>
+    <button class="btn btn-primary" type="submit">Bandingkan</button>
+  </form>
+
+  {% for b in banding %}
+  <div class="card" style="margin-bottom:1.3rem">
+    <div class="k-head"><span class="k-id">{{ b.k.id }}</span><h2 style="margin:0;font-size:1.1rem">{{ b.k.pertanyaan }}</h2></div>
+    <div class="axiom"><b>Aksioma penyebab:</b> <code>{{ b.k.axiom }}</code><br>{{ b.k.penjelasan }}</div>
+    <div class="cols-2">
+      <div>
+        <div class="col-title pill-before"><i data-lucide="circle-slash"></i> Tanpa reasoning ({{ b.sebelum|length }} hasil)</div>
+        {{ tabel(b.sebelum, "Tidak ada hasil: fakta ini belum ditulis eksplisit di ontologi.") }}
+      </div>
+      <div>
+        <div class="col-title pill-after"><i data-lucide="circle-check"></i> Dengan reasoning ({{ b.sesudah|length }} hasil)</div>
+        {{ tabel(b.sesudah, "Tidak ada hasil.", b.baru) }}
+      </div>
+    </div>
+    {{ sparql_box(b.k.sparql, "Kueri SPARQL " ~ b.k.id ~ " (sama untuk kedua graf)", ("?" ~ b.k.param ~ " diikat lewat initBindings.") if b.k.param else "") }}
+  </div>
+  {% endfor %}
+</div></section>
+{% endblock %}

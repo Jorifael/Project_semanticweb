@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sparql_box, head %}
+{% block title %}Jadwal{% endblock %}
+{% block content %}
+{{ head("Jam Operasional dan Headway", "Informasi operasional berdasarkan dataset awal Trans Manado.") }}
+<section class="block"><div class="container">
+  <div class="notice"><i data-lucide="alert-triangle"></i><div><b>Penting:</b> headway adalah interval perkiraan antarbus, <u>bukan jadwal pasti</u> kedatangan di setiap halte. Dataset tidak memuat jadwal keberangkatan atau kedatangan spesifik, sehingga aplikasi tidak membuatnya. Jam operasional bersumber dari peta jaringan dan perlu konfirmasi ke operator.</div></div>
+  <div class="grid g2">
+    {% for k in koridor %}
+    <div class="card">
+      <div class="row between"><span class="badge navy">{{ k.nama }}</span><span class="badge gray">{{ k.kode }}</span></div>
+      <h3 style="margin-top:.7rem">{{ k.awal }} – {{ k.akhir }}</h3>
+      <div class="grid g2" style="margin-top:1rem">
+        <div class="stat"><div class="ico"><i data-lucide="clock"></i></div><div class="num" style="font-size:1.4rem">{{ k.jam.split(' (')[0] }}</div><div class="lbl">Jam operasional</div></div>
+        <div class="stat"><div class="ico"><i data-lucide="timer"></i></div><div class="num">± {{ k.headway|angka }}<small style="font-size:1rem"> menit</small></div><div class="lbl">Headway (perkiraan)</div></div>
+      </div>
+      <p class="muted" style="margin:.8rem 0 0;font-size:.85rem">Keterangan sumber: {{ k.jam.split(' (')[1].rstrip(')') if ' (' in k.jam else '' }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="card" style="margin-top:1.1rem">
+    <h3>Informasi yang belum tersedia</h3>
+    <table><tbody>
+      <tr><th>Jadwal kedatangan per halte</th><td class="na">Data belum tersedia</td></tr>
+      <tr><th>Jadwal keberangkatan setiap bus</th><td class="na">Data belum tersedia</td></tr>
+      <tr><th>Posisi bus real-time</th><td class="na">Data belum tersedia</td></tr>
+      <tr><th>Tarif resmi</th><td class="na">Data belum tersedia</td></tr>
+    </tbody></table>
+  </div>
+  {{ sparql_box(sparql) }}
+</div></section>
+{% endblock %}

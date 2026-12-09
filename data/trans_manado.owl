@@ -1,0 +1,887 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns="http://example.org/transmanado#" xml:base="http://example.org/transmanado" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:owl="http://www.w3.org/2002/07/owl#" xmlns:xsd="http://www.w3.org/2001/XMLSchema#">
+  <owl:Ontology rdf:about="http://example.org/transmanado">
+    <rdfs:label xml:lang="id">Ontologi Trans Manado</rdfs:label>
+    <rdfs:comment xml:lang="id">Dibangun dari Dataset Awal Trans Manado v1.0 (2026-12-09). Bukan GTFS dan bukan data real-time.</rdfs:comment>
+  </owl:Ontology>
+
+  <owl:Class rdf:about="http://example.org/transmanado#SimpulTransportasi">
+    <rdfs:label xml:lang="id">Simpul Transportasi</rdfs:label>
+    <rdfs:comment xml:lang="id">Lokasi tempat penumpang naik/turun atau berpindah dalam jaringan.</rdfs:comment>
+  </owl:Class>
+
+  <owl:Class rdf:about="http://example.org/transmanado#TitikPemberhentian">
+    <rdfs:label xml:lang="id">Titik Pemberhentian</rdfs:label>
+    <rdfs:comment xml:lang="id">Titik pemberhentian bus Trans Manado. Tidak otomatis berarti shelter fisik permanen.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="http://example.org/transmanado#SimpulTransportasi"/>
+  </owl:Class>
+
+  <owl:Class rdf:about="http://example.org/transmanado#Terminal">
+    <rdfs:label xml:lang="id">Terminal</rdfs:label>
+    <rdfs:comment xml:lang="id">Titik pemberhentian berupa terminal.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+  </owl:Class>
+
+  <owl:Class rdf:about="http://example.org/transmanado#Bandara">
+    <rdfs:label xml:lang="id">Bandara</rdfs:label>
+    <rdfs:comment xml:lang="id">Titik pemberhentian berupa bandara.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+  </owl:Class>
+
+  <owl:Class rdf:about="http://example.org/transmanado#TitikUjungKoridor">
+    <rdfs:label xml:lang="id">Titik Ujung Koridor</rdfs:label>
+    <rdfs:comment xml:lang="id">Titik awal atau titik akhir sebuah koridor (disimpulkan dari range titikAwal/titikAkhir).</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+  </owl:Class>
+
+  <owl:Class rdf:about="http://example.org/transmanado#Koridor">
+    <rdfs:label xml:lang="id">Koridor</rdfs:label>
+    <rdfs:comment xml:lang="id">Koridor/rute layanan bus.</rdfs:comment>
+  </owl:Class>
+
+  <owl:Class rdf:about="http://example.org/transmanado#Moda">
+    <rdfs:label xml:lang="id">Moda Transportasi</rdfs:label>
+    <rdfs:comment xml:lang="id">Jenis moda angkutan.</rdfs:comment>
+  </owl:Class>
+
+  <owl:Class rdf:about="http://example.org/transmanado#PosisiTitik">
+    <rdfs:label xml:lang="id">Posisi Titik pada Koridor</rdfs:label>
+    <rdfs:comment xml:lang="id">Kemunculan sebuah titik pada urutan tertentu di sebuah koridor (baris di stops.csv).</rdfs:comment>
+  </owl:Class>
+
+  <owl:Class rdf:about="http://example.org/transmanado#SumberData">
+    <rdfs:label xml:lang="id">Sumber Data</rdfs:label>
+    <rdfs:comment xml:lang="id">Publikasi yang menjadi rujukan dataset.</rdfs:comment>
+  </owl:Class>
+
+  <owl:ObjectProperty rdf:about="http://example.org/transmanado#dilayaniOleh">
+    <rdfs:label xml:lang="id">dilayani oleh</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:range rdf:resource="http://example.org/transmanado#Koridor"/>
+    <owl:inverseOf rdf:resource="http://example.org/transmanado#melayaniTitik"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="http://example.org/transmanado#melayaniTitik">
+    <rdfs:label xml:lang="id">melayani titik</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#Koridor"/>
+    <rdfs:range rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <owl:inverseOf rdf:resource="http://example.org/transmanado#dilayaniOleh"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="http://example.org/transmanado#titikAwal">
+    <rdfs:label xml:lang="id">titik awal</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#Koridor"/>
+    <rdfs:range rdf:resource="http://example.org/transmanado#TitikUjungKoridor"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="http://example.org/transmanado#titikAkhir">
+    <rdfs:label xml:lang="id">titik akhir</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#Koridor"/>
+    <rdfs:range rdf:resource="http://example.org/transmanado#TitikUjungKoridor"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="http://example.org/transmanado#berikutnya">
+    <rdfs:label xml:lang="id">titik berikutnya</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:range rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <owl:inverseOf rdf:resource="http://example.org/transmanado#sebelumnya"/>
+    <rdfs:subPropertyOf rdf:resource="http://example.org/transmanado#terhubungDengan"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="http://example.org/transmanado#sebelumnya">
+    <rdfs:label xml:lang="id">titik sebelumnya</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:range rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <owl:inverseOf rdf:resource="http://example.org/transmanado#berikutnya"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="http://example.org/transmanado#terhubungDengan">
+    <rdfs:label xml:lang="id">terhubung dengan</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:range rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="http://example.org/transmanado#menggunakanModa">
+    <rdfs:label xml:lang="id">menggunakan moda</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#Koridor"/>
+    <rdfs:range rdf:resource="http://example.org/transmanado#Moda"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="http://example.org/transmanado#titikPada">
+    <rdfs:label xml:lang="id">titik pada</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:range rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+  </owl:ObjectProperty>
+
+  <owl:ObjectProperty rdf:about="http://example.org/transmanado#koridorPada">
+    <rdfs:label xml:lang="id">koridor pada</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:range rdf:resource="http://example.org/transmanado#Koridor"/>
+  </owl:ObjectProperty>
+
+  <owl:DatatypeProperty rdf:about="http://example.org/transmanado#namaTitik">
+    <rdfs:label xml:lang="id">nama titik</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="http://example.org/transmanado#kodeTitik">
+    <rdfs:label xml:lang="id">kode titik</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="http://example.org/transmanado#urutan">
+    <rdfs:label xml:lang="id">urutan pada koridor</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="http://example.org/transmanado#kodeKoridor">
+    <rdfs:label xml:lang="id">kode koridor</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#Koridor"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="http://example.org/transmanado#namaKoridor">
+    <rdfs:label xml:lang="id">nama koridor</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#Koridor"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="http://example.org/transmanado#headwayMenit">
+    <rdfs:label xml:lang="id">headway (menit)</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#Koridor"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="http://example.org/transmanado#jamOperasional">
+    <rdfs:label xml:lang="id">jam operasional</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#Koridor"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="http://example.org/transmanado#latitude">
+    <rdfs:label xml:lang="id">latitude</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="http://example.org/transmanado#longitude">
+    <rdfs:label xml:lang="id">longitude</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="http://example.org/transmanado#judulSumber">
+    <rdfs:label xml:lang="id">judul sumber</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#SumberData"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="http://example.org/transmanado#penerbitSumber">
+    <rdfs:label xml:lang="id">penerbit sumber</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#SumberData"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </owl:DatatypeProperty>
+
+  <owl:DatatypeProperty rdf:about="http://example.org/transmanado#urlSumber">
+    <rdfs:label xml:lang="id">url sumber</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/transmanado#SumberData"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </owl:DatatypeProperty>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#Bus">
+    <rdf:type rdf:resource="http://example.org/transmanado#Moda"/>
+    <rdfs:label xml:lang="id">Bus Trans Manado</rdfs:label>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#terminal_malalayang">
+    <rdf:type rdf:resource="http://example.org/transmanado#Terminal"/>
+    <rdfs:label xml:lang="id">Terminal Malalayang</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Terminal Malalayang</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#simpang_tiga_manibang"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#simpang_tiga_manibang">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Simpang Tiga Manibang</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Simpang Tiga Manibang</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#poltekkes"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#poltekkes">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Poltekkes</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Poltekkes</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#st_theresia"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#st_theresia">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">St. Theresia</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">St. Theresia</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#sdn_malalayang"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#sdn_malalayang">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">SDN Malalayang</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">SDN Malalayang</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#gmim_sion"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#gmim_sion">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">GMIM Sion</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">GMIM Sion</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#immanuel_bahu"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#immanuel_bahu">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Immanuel Bahu</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Immanuel Bahu</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#star_square"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#star_square">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Star Square</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Star Square</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#patung_wolter_monginsidi"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#patung_wolter_monginsidi">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Patung Wolter Monginsidi</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Patung Wolter Monginsidi</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#taman_berkat"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#taman_berkat">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Taman Berkat</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Taman Berkat</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#mantos"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#mantos">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Mantos</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mantos</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#mtc"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#mtc">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">MTC</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MTC</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#megamall"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#megamall">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Megamall</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Megamall</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#golden_besar"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#golden_besar">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Golden Besar</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Golden Besar</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#patung_worang"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#patung_worang">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Patung Worang</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Patung Worang</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#terminal_kalimas"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#terminal_kalimas">
+    <rdf:type rdf:resource="http://example.org/transmanado#Terminal"/>
+    <rdfs:label xml:lang="id">Terminal Kalimas</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Terminal Kalimas</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-01"/>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#d_i_panjaitan"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#d_i_panjaitan">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">D.I. Panjaitan</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">D.I. Panjaitan</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#st_ignatius"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#st_ignatius">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">St. Ignatius</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">St. Ignatius</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#variasi"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#variasi">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Variasi</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Variasi</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#kantor_walikota"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#kantor_walikota">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Kantor Walikota</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Kantor Walikota</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#solagratia_tikala"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#solagratia_tikala">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Solagratia Tikala</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Solagratia Tikala</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#dishub_provinsi"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#dishub_provinsi">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Dishub Provinsi</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dishub Provinsi</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#gereja_siloam"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#gereja_siloam">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Gereja Siloam</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Gereja Siloam</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#pdam_manado"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#pdam_manado">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">PDAM Manado</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">PDAM Manado</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#gereja_pniel"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#gereja_pniel">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Gereja PNIEL</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Gereja PNIEL</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#solagratia_kairagi"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#solagratia_kairagi">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Solagratia Kairagi</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Solagratia Kairagi</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#lippo"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#lippo">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Lippo</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Lippo</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#kayuwatu"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#kayuwatu">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Kayuwatu</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Kayuwatu</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#transmart"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#transmart">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Transmart</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Transmart</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#tamansari"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#tamansari">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Tamansari</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Tamansari</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#freshmart_paniki"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#freshmart_paniki">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Freshmart Paniki</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Freshmart Paniki</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#gk_yesus_gembala_baik"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#gk_yesus_gembala_baik">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">GK Yesus Gembala Baik</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">GK Yesus Gembala Baik</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#smp_10"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#smp_10">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">SMP 10</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">SMP 10</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#bkn"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#bkn">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">BKN</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BKN</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#tugu_adipura"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#tugu_adipura">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">Tugu Adipura</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Tugu Adipura</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#sd_54"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#sd_54">
+    <rdf:type rdf:resource="http://example.org/transmanado#TitikPemberhentian"/>
+    <rdfs:label xml:lang="id">SD 54</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">SD 54</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+    <berikutnya rdf:resource="http://example.org/transmanado#bandara_internasional_sam_ratulangi"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#bandara_internasional_sam_ratulangi">
+    <rdf:type rdf:resource="http://example.org/transmanado#Bandara"/>
+    <rdfs:label xml:lang="id">Bandara Internasional Sam Ratulangi</rdfs:label>
+    <namaTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bandara Internasional Sam Ratulangi</namaTitik>
+    <dilayaniOleh rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01">
+    <rdf:type rdf:resource="http://example.org/transmanado#Koridor"/>
+    <rdfs:label xml:lang="id">Koridor 1</rdfs:label>
+    <kodeKoridor rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01</kodeKoridor>
+    <namaKoridor rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Koridor 1</namaKoridor>
+    <headwayMenit rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">15.5</headwayMenit>
+    <jamOperasional rdf:datatype="http://www.w3.org/2001/XMLSchema#string">06:00-19:00 WITA (rujukan peta jaringan; konfirmasi ke operator)</jamOperasional>
+    <titikAwal rdf:resource="http://example.org/transmanado#terminal_malalayang"/>
+    <titikAkhir rdf:resource="http://example.org/transmanado#terminal_kalimas"/>
+    <menggunakanModa rdf:resource="http://example.org/transmanado#Bus"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02">
+    <rdf:type rdf:resource="http://example.org/transmanado#Koridor"/>
+    <rdfs:label xml:lang="id">Koridor 2</rdfs:label>
+    <kodeKoridor rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02</kodeKoridor>
+    <namaKoridor rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Koridor 2</namaKoridor>
+    <headwayMenit rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">14.5</headwayMenit>
+    <jamOperasional rdf:datatype="http://www.w3.org/2001/XMLSchema#string">06:00-19:00 WITA (rujukan peta jaringan; konfirmasi ke operator)</jamOperasional>
+    <titikAwal rdf:resource="http://example.org/transmanado#terminal_kalimas"/>
+    <titikAkhir rdf:resource="http://example.org/transmanado#bandara_internasional_sam_ratulangi"/>
+    <menggunakanModa rdf:resource="http://example.org/transmanado#Bus"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-01">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-01 Terminal Malalayang</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-01</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#terminal_malalayang"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-02">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-02 Simpang Tiga Manibang</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-02</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#simpang_tiga_manibang"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-03">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-03 Poltekkes</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-03</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#poltekkes"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-04">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-04 St. Theresia</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-04</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#st_theresia"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-05">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-05 SDN Malalayang</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-05</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#sdn_malalayang"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-06">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-06 GMIM Sion</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-06</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">6</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#gmim_sion"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-07">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-07 Immanuel Bahu</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-07</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">7</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#immanuel_bahu"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-08">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-08 Star Square</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-08</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">8</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#star_square"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-09">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-09 Patung Wolter Monginsidi</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-09</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">9</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#patung_wolter_monginsidi"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-10">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-10 Taman Berkat</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-10</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#taman_berkat"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-11">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-11 Mantos</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-11</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">11</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#mantos"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-12">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-12 MTC</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-12</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#mtc"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-13">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-13 Megamall</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-13</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">13</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#megamall"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-14">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-14 Golden Besar</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-14</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">14</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#golden_besar"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-15">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-15 Patung Worang</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-15</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">15</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#patung_worang"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-01-16">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-01-16 Terminal Kalimas</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-01-16</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">16</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#terminal_kalimas"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-01"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-01">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-01 Terminal Kalimas</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-01</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#terminal_kalimas"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-02">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-02 D.I. Panjaitan</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-02</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#d_i_panjaitan"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-03">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-03 St. Ignatius</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-03</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#st_ignatius"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-04">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-04 Variasi</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-04</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#variasi"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-05">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-05 Kantor Walikota</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-05</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#kantor_walikota"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-06">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-06 Solagratia Tikala</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-06</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">6</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#solagratia_tikala"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-07">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-07 Dishub Provinsi</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-07</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">7</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#dishub_provinsi"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-08">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-08 Gereja Siloam</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-08</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">8</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#gereja_siloam"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-09">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-09 PDAM Manado</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-09</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">9</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#pdam_manado"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-10">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-10 Gereja PNIEL</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-10</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#gereja_pniel"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-11">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-11 Solagratia Kairagi</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-11</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">11</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#solagratia_kairagi"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-12">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-12 Lippo</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-12</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#lippo"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-13">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-13 Kayuwatu</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-13</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">13</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#kayuwatu"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-14">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-14 Transmart</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-14</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">14</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#transmart"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-15">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-15 Tamansari</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-15</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">15</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#tamansari"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-16">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-16 Freshmart Paniki</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-16</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">16</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#freshmart_paniki"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-17">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-17 GK Yesus Gembala Baik</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-17</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">17</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#gk_yesus_gembala_baik"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-18">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-18 SMP 10</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-18</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">18</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#smp_10"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-19">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-19 BKN</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-19</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">19</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#bkn"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-20">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-20 Tugu Adipura</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-20</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">20</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#tugu_adipura"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-21">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-21 SD 54</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-21</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">21</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#sd_54"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#TM-02-22">
+    <rdf:type rdf:resource="http://example.org/transmanado#PosisiTitik"/>
+    <rdfs:label xml:lang="id">TM-02-22 Bandara Internasional Sam Ratulangi</rdfs:label>
+    <kodeTitik rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TM-02-22</kodeTitik>
+    <urutan rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">22</urutan>
+    <titikPada rdf:resource="http://example.org/transmanado#bandara_internasional_sam_ratulangi"/>
+    <koridorPada rdf:resource="http://example.org/transmanado#TM-02"/>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#sumber_1">
+    <rdf:type rdf:resource="http://example.org/transmanado#SumberData"/>
+    <rdfs:label xml:lang="id">Resmi Beroperasi Hari Ini, Bus Trans Manado Tandai Era Baru Transportasi Massal di Kota Tinutuan</rdfs:label>
+    <judulSumber rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Resmi Beroperasi Hari Ini, Bus Trans Manado Tandai Era Baru Transportasi Massal di Kota Tinutuan</judulSumber>
+    <penerbitSumber rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dinas Perhubungan Kota Manado</penerbitSumber>
+    <urlSumber rdf:datatype="http://www.w3.org/2001/XMLSchema#string">https://dishub.manadokota.go.id/berita/detail/resmi-beroperasi-hari-ini-bus-trans-manado-tandai-era-baru-transportasi-massal-di-kota-tinutuan</urlSumber>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#sumber_2">
+    <rdf:type rdf:resource="http://example.org/transmanado#SumberData"/>
+    <rdfs:label xml:lang="id">Rapat Koordinasi Teknis (RAKORNIS) Tahun 2025 dan Launching Layanan Angkutan Perkotaan Buy The Service - Trans Manado</rdfs:label>
+    <judulSumber rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Rapat Koordinasi Teknis (RAKORNIS) Tahun 2025 dan Launching Layanan Angkutan Perkotaan Buy The Service - Trans Manado</judulSumber>
+    <penerbitSumber rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BPTD Kelas II Sulawesi Utara - Direktorat Jenderal Perhubungan Darat</penerbitSumber>
+    <urlSumber rdf:datatype="http://www.w3.org/2001/XMLSchema#string">https://hubdat.kemenhub.go.id/id/bptd/sulut/publikasi/rapat-koordinasi-teknis-rakornis-tahun-2025/</urlSumber>
+  </owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="http://example.org/transmanado#sumber_3">
+    <rdf:type rdf:resource="http://example.org/transmanado#SumberData"/>
+    <rdfs:label xml:lang="id">Transit Network Map of Manado (akurat per 09 Januari 2026, CC BY 4.0)</rdfs:label>
+    <judulSumber rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Transit Network Map of Manado (akurat per 09 Januari 2026, CC BY 4.0)</judulSumber>
+    <penerbitSumber rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Farhan S. Fadhillah</penerbitSumber>
+    <urlSumber rdf:datatype="http://www.w3.org/2001/XMLSchema#string">https://upload.wikimedia.org/wikipedia/commons/c/c6/Transit_Network_Map_of_Manado.pdf</urlSumber>
+  </owl:NamedIndividual>
+
+</rdf:RDF>

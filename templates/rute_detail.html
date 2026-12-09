@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sparql_box, head %}
+{% block title %}{{ k.nama }}{% endblock %}
+{% block content %}
+{{ head(k.nama ~ ": " ~ k.awal ~ " – " ~ k.akhir, "Seluruh titik pemberhentian sesuai urutan dalam dataset (" ~ k.kode ~ ").") }}
+<section class="block"><div class="container">
+  <div class="grid g3" style="margin-bottom:1.4rem">
+    <div class="card stat"><div class="ico"><i data-lucide="map-pin"></i></div><div class="num">{{ k.jumlah_titik }}</div><div class="lbl">Titik pemberhentian</div></div>
+    <div class="card stat"><div class="ico"><i data-lucide="clock"></i></div><div class="num" style="font-size:1.3rem">{{ k.jam.split(' (')[0] }}</div><div class="lbl">Jam operasional (konfirmasi ke operator)</div></div>
+    <div class="card stat"><div class="ico"><i data-lucide="timer"></i></div><div class="num">± {{ k.headway|angka }}<small style="font-size:1rem"> mnt</small></div><div class="lbl">Headway perkiraan antarbus</div></div>
+  </div>
+  <div class="notice info"><i data-lucide="info"></i><div>Headway adalah interval perkiraan antarbus, bukan jadwal pasti kedatangan di setiap halte. Jadwal kedatangan per halte: <b class="na">Data belum tersedia</b>.</div></div>
+
+  <h2>Urutan titik pemberhentian</h2>
+  <ul class="timeline">
+    {% for s in k.titik %}
+    <li class="{{ 'ujung' if loop.first or loop.last }} {{ 'transfer' if s.transfer_ke }}">
+      <span class="no">{{ s.urutan }}</span>
+      <a class="nm" href="{{ url_for('halte_detail', slug=s.slug) }}">{{ s.nama }}</a>
+      {% if s.jenis != 'Titik pemberhentian' %}<span class="badge navy">{{ s.jenis }}</span>{% endif %}
+      {% for t in s.transfer_ke %}<span class="badge"><i data-lucide="repeat"></i> Transfer ke {{ t }}</span>{% endfor %}
+    </li>
+    {% endfor %}
+  </ul>
+  {{ sparql_box(sparql, "Kueri SPARQL urutan titik", "Variabel ?koridor diikat lewat initBindings, bukan disisipkan sebagai teks.") }}
+  <p style="margin-top:1.2rem"><a class="btn btn-outline" href="{{ url_for('rute') }}">← Semua koridor</a></p>
+</div></section>
+{% endblock %}

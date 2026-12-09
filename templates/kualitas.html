@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sparql_box, tabel, head %}
+{% block title %}Kualitas Data{% endblock %}
+{% block content %}
+{{ head("Pemeriksaan Kualitas Data", "Kueri SPARQL untuk menemukan data tidak lengkap atau tidak konsisten, beserta hasil dan perbaikannya.") }}
+<section class="block"><div class="container">
+  <h2>Pemeriksaan dengan SPARQL</h2>
+  {% for q in sparql_cek %}
+  <div class="card" style="margin-bottom:1.1rem">
+    <div class="k-head"><span class="k-id">{{ q.id }}</span><h3 style="margin:0">{{ q.judul }}</h3>
+      {% if q.status == 'ok' %}<span class="badge ok">Lolos</span>
+      {% elif q.status == 'info' %}<span class="badge">Temuan informatif</span>
+      {% else %}<span class="badge warn">{{ q.hasil|length }} temuan</span>{% endif %}</div>
+    <p class="muted">{{ q.tujuan }}</p>
+    {{ tabel(q.hasil, "Tidak ada temuan.") }}
+    <div class="axiom"><b>Perbaikan:</b> {{ q.perbaikan }}</div>
+    {{ sparql_box(q.sparql, "Kueri SPARQL " ~ q.id) }}
+  </div>
+  {% endfor %}
+
+  <h2 style="margin-top:2rem">Pemeriksaan silang file sumber</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Pemeriksaan</th><th>Status</th><th>Keterangan</th></tr></thead>
+    <tbody>
+    {% for c in file_cek %}
+      <tr><td>{{ c.judul }}</td>
+        <td>{% if c.ok %}<span class="badge ok">Lolos</span>{% elif c.info %}<span class="badge warn">Belum lengkap</span>{% else %}<span class="badge bad">Gagal</span>{% endif %}</td>
+        <td>{{ c.detail }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div></section>
+{% endblock %}

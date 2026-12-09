@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sparql_box, head %}
+{% block title %}Halte{% endblock %}
+{% block content %}
+{{ head("Halte dan Titik Pemberhentian", "Cari berdasarkan nama atau saring berdasarkan koridor. Titik tidak otomatis berarti shelter fisik permanen.") }}
+<section class="block"><div class="container">
+  <form method="get" class="card grid g3" style="align-items:end;margin-bottom:1.2rem">
+    <div><label for="q">Cari nama halte</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Contoh: Mantos"></div>
+    <div><label for="koridor">Koridor</label>
+      <select id="koridor" name="koridor">
+        <option value="">Semua koridor</option>
+        {% for k in koridor_list %}<option value="{{ k.kode }}" {{ 'selected' if k.kode == koridor }}>{{ k.nama }} ({{ k.kode }})</option>{% endfor %}
+      </select></div>
+    <div class="row"><button class="btn btn-primary" type="submit"><i data-lucide="search"></i> Terapkan</button>
+      <a class="btn btn-outline" href="{{ url_for('halte') }}">Reset</a></div>
+  </form>
+  <p class="muted">Menampilkan <b>{{ titik|length }}</b> dari {{ total }} titik.</p>
+  {% if titik %}
+  <div class="grid g2">
+    {% for t in titik %}
+    <a class="card halte-item" href="{{ url_for('halte_detail', slug=t.slug) }}">
+      <div>
+        <h3>{{ t.nama }}</h3>
+        <div class="chips">
+          {% for k in t.koridor %}<span class="badge navy">{{ k.kode }} · urutan {{ k.urutan }}</span>{% endfor %}
+          {% if t.transfer %}<span class="badge"><i data-lucide="repeat"></i> Transfer</span>{% endif %}
+          {% if t.jenis != 'Titik pemberhentian' %}<span class="badge gray">{{ t.jenis }}</span>{% endif %}
+        </div>
+      </div>
+      <i data-lucide="chevron-right"></i>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">Tidak ada halte yang cocok dengan pencarian Anda.</div>
+  {% endif %}
+  {{ sparql_box(sparql, "Kueri SPARQL daftar titik (graf hasil reasoning)") }}
+</div></section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% macro sparql_box(teks, judul="Kueri SPARQL yang dijalankan", catatan="", buka=false) %}
+<details class="sparql" {% if buka %}open{% endif %}>
+  <summary><i data-lucide="code-2"></i> {{ judul }}</summary>
+  <pre>{{ tampil(teks) }}</pre>
+  {% if catatan %}<div class="note">{{ catatan }}</div>{% endif %}
+</details>
+{% endmacro %}
+
+{% macro tabel(rows, kosong="Tidak ada hasil.", baru=None) %}
+{% if rows %}
+<div class="table-wrap"><table>
+  <thead><tr>{% for k in rows[0].keys() %}<th>{{ k }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr {% if baru and r in baru %}class="new-row"{% endif %}>{% for v in r.values() %}<td>{{ v|angka }}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="empty">{{ kosong }}</div>
+{% endif %}
+{% endmacro %}
+
+{% macro head(judul, sub) %}
+<div class="page-head"><div class="container fade">
+  <h1>{{ judul }}</h1>
+  {% if sub %}<p>{{ sub }}</p>{% endif %}
+</div></div>
+{% endmacro %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sparql_box, tabel, head %}
+{% block title %}Pertanyaan Kompetensi{% endblock %}
+{% block content %}
+{{ head("Pertanyaan Kompetensi dan Kueri SPARQL", "Setiap pertanyaan dijawab oleh satu kueri SPARQL yang dijalankan pada graf hasil reasoning.") }}
+<section class="block"><div class="container">
+  <form method="get" class="card grid g3" style="align-items:end;margin-bottom:1.2rem">
+    <div><label for="titik">Parameter titik (K2, K3, K8)</label>
+      <select id="titik" name="titik"><option value="">Bawaan</option>
+        {% for t in semua_titik %}<option value="{{ t.slug }}" {{ 'selected' if t.slug == titik }}>{{ t.nama }}</option>{% endfor %}</select></div>
+    <div><label for="koridor">Parameter koridor (K1)</label>
+      <select id="koridor" name="koridor"><option value="">Bawaan (TM-01)</option>
+        {% for k in koridor_list %}<option value="{{ k.kode }}" {{ 'selected' if k.kode == koridor }}>{{ k.nama }}</option>{% endfor %}</select></div>
+    <button class="btn btn-primary" type="submit">Jalankan ulang</button>
+  </form>
+
+  {% for h in hasil %}
+  <div class="card" style="margin-bottom:1.1rem">
+    <div class="k-head"><span class="k-id">{{ h.k.id }}</span><h2 style="margin:0;font-size:1.1rem">{{ h.k.pertanyaan }}</h2></div>
+    <div class="chips" style="margin-bottom:.7rem">
+      <span class="badge">{{ h.k.fitur }}</span>
+      {% if h.k.beda %}<span class="badge warn">Hasil berbeda sebelum/sesudah reasoning</span>{% else %}<span class="badge gray">Hasil sama sebelum/sesudah reasoning</span>{% endif %}
+      {% if h.k.param %}<span class="badge navy">Parameter: ?{{ h.k.param }}</span>{% endif %}
+    </div>
+    {{ tabel(h.rows) }}
+    {{ sparql_box(h.k.sparql, "Kueri SPARQL " ~ h.k.id, ("Variabel ?" ~ h.k.param ~ " diikat lewat prepareQuery + initBindings.") if h.k.param else "") }}
+    {% if h.k.beda %}<p class="muted" style="margin:.7rem 0 0">Lihat <a href="{{ url_for('reasoning') }}">perbandingan tanpa dan dengan reasoning</a>.</p>{% endif %}
+  </div>
+  {% endfor %}
+</div></section>
+{% endblock %}

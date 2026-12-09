@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sparql_box, head %}
+{% block title %}Visualisasi Graf{% endblock %}
+{% block content %}
+{{ head("Visualisasi Graf Pengetahuan", "Triple eksplisit dan hasil inferensi dibedakan warna. Pilih titik fokus untuk melihat keterhubungan hasil reasoning.") }}
+<section class="block"><div class="container">
+  <form method="get" class="card grid g3" style="align-items:end;margin-bottom:1rem">
+    <div><label for="fokus">Titik fokus (inferensi terhubungDengan)</label>
+      <select id="fokus" name="fokus"><option value="">Tanpa inferensi</option>
+        {% for t in semua_titik %}<option value="{{ t.slug }}" {{ 'selected' if t.slug == fokus }}>{{ t.nama }}</option>{% endfor %}</select></div>
+    <button class="btn btn-primary" type="submit">Tampilkan</button>
+  </form>
+  <div class="legend">
+    <span><i style="border-color:#102A43"></i>berikutnya (eksplisit)</span>
+    <span><i style="border-color:#9FB3C8;border-top-style:dotted"></i>dilayaniOleh (eksplisit)</span>
+    <span><i style="border-color:#00B8D9;border-top-style:dashed"></i>terhubungDengan (hasil inferensi)</span>
+  </div>
+  <div id="graph"></div>
+  <p class="muted" style="font-size:.85rem;margin-top:.6rem">Seret simpul untuk memindahkan; klik simpul titik untuk membuka detailnya. Biru tua: terminal/bandara, cyan: titik transfer, abu: titik biasa, kuning: koridor.</p>
+  {{ sparql_box(sparql, "Kueri SPARQL untuk garis inferensi (graf hasil reasoning)") }}
+</div></section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+<script>
+const FOKUS = {{ fokus|tojson }};
+fetch('/api/graf?fokus=' + encodeURIComponent(FOKUS)).then(r => r.json()).then(d => {
+  const warna = {terminal: '#102A43', transfer: '#00B8D9', titik: '#CBD6E2', koridor: '#F5C542'};
+  const nodes = d.nodes.map(n => ({
+    id: n.id, label: n.label, shape: n.group === 'koridor' ? 'box' : 'dot',
+    size: n.group === 'titik' ? 9 : 14,
+    color: {background: warna[n.group], border: '#102A43'},
+    font: {color: n.group === 'terminal' ? '#102A43' : '#243B53', size: 12},
+    borderWidth: n.id === d.fokus ? 4 : 1
+  }));
+  const stil = {
+    eksplisit: {color: '#102A43', width: 2, arrows: 'to'},
+    dilayani: {color: '#9FB3C8', width: 1, dashes: [2, 4]},
+    inferensi: {color: '#00B8D9', width: 1.5, dashes: [8, 6]}
+  };
+  const edges = d.edges.map(e => Object.assign({from: e.from, to: e.to, smooth: {type: 'continuous'}}, stil[e.tipe]));
+  const net = new vis.Network(document.getElementById('graph'),
+    {nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges)},
+    {physics: {stabilization: {iterations: 250}, barnesHut: {springLength: 90, avoidOverlap: .4}}, interaction: {hover: true}});
+  net.on('click', p => {
+    if (p.nodes.length && !p.nodes[0].startsWith('TM-')) location.href = '/halte/' + p.nodes[0];
+  });
+});
+</script>
+{% endblock %}

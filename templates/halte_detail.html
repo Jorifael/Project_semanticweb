@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sparql_box, head %}
+{% block title %}{{ t.nama }}{% endblock %}
+{% block content %}
+{{ head(t.nama, t.jenis ~ (" · titik transfer" if t.transfer else "")) }}
+<section class="block"><div class="container">
+  <div class="grid g2">
+    <div class="card">
+      <h2><i data-lucide="route"></i> Koridor yang dilayani</h2>
+      {% for k in t.koridor %}
+      <p><a class="badge navy" href="{{ url_for('rute_detail', kode=k.kode) }}">{{ k.kode }}</a> urutan ke-{{ k.urutan }}</p>
+      {% endfor %}
+      <h3>Titik di sekitarnya (menurut urutan dataset)</h3>
+      <p><b>Sebelumnya:</b> {{ t.sebelumnya|join(', ') if t.sebelumnya else '–' }}<br>
+         <b>Berikutnya:</b> {{ t.berikutnya|join(', ') if t.berikutnya else '–' }}</p>
+      <p class="muted" style="font-size:.85rem">"Sebelumnya" tidak ditulis di dataset; nilainya hasil reasoning (owl:inverseOf dari "berikutnya").</p>
+    </div>
+    <div class="card">
+      <h2><i data-lucide="map"></i> Lokasi</h2>
+      {% if t.koordinat %}
+        <p>Latitude {{ t.koordinat.lat }}, longitude {{ t.koordinat.lon }}</p>
+      {% else %}
+        <p class="na">Koordinat GPS: Data belum tersedia. Lokasi halte belum dapat dipetakan.</p>
+      {% endif %}
+      <h3>Status inferensi</h3>
+      <p>
+        {% if t.ujung %}<span class="badge navy">TitikUjungKoridor</span>
+          {% if not t.ujung_eksplisit %}<span class="badge ok">hasil reasoning</span>{% endif %}
+        {% else %}<span class="badge gray">Bukan titik ujung koridor</span>{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.1rem">
+    <h2><i data-lucide="network"></i> Titik yang terhubung ({{ t.jumlah_terhubung }})</h2>
+    <p class="muted">Seluruhnya hasil reasoning: sifat transitif dan simetris pada <code>terhubungDengan</code>. Terhubung berarti ada jalur jaringan, bukan jaminan arah layanan atau waktu tempuh.</p>
+    <div class="chips">{% for n in t.terhubung %}<span class="badge gray">{{ n }}</span>{% endfor %}</div>
+  </div>
+  {{ sparql_box(sparql_terhubung, "Kueri SPARQL: titik terhubung") }}
+  {{ sparql_box(sparql_sebelum, "Kueri SPARQL: titik sebelumnya") }}
+  <p style="margin-top:1.2rem"><a class="btn btn-outline" href="{{ url_for('halte') }}">← Semua halte</a>
+  <a class="btn btn-outline" href="{{ url_for('graf', fokus=t.slug) }}"><i data-lucide="share-2"></i> Lihat di graf</a></p>
+</div></section>
+{% endblock %}
