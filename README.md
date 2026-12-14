@@ -12,11 +12,11 @@ Aplikasi web semantik informasi **Bus Trans Manado**. Data dimodelkan sebagai on
 
 | Nama | NIM | Peran |
 |------|-----|-------|
-| (isi) | (isi) | Ketua / integrator |
-| (isi) | (isi) | Ontology engineer |
-| (isi) | (isi) | SPARQL & data |
-| (isi) | (isi) | Pengembang web |
-| (isi) | (isi) | Dokumentasi & QA |
+| JONATHAN RIFAEL WEKU | 230211060043 | Ketua / integrator |
+| NATHANIEL A.J TAMPENAWAS | 230211060010 | Ontology engineer |
+| JONATHAN RAHASIA | 230211060006 | SPARQL & data |
+| JOSHUA MARST LINTJEWAS | 230211060015 | Pengembang web |
+| JOSHUA MARST LINTJEWAS | 230211060015 | Dokumentasi & QA |
 
 ## Cara menjalankan
 
